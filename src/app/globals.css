@@ -20,8 +20,8 @@
   --navy: #101d35;
   --brand: #2563eb;
   --gold: #f2b84b;
-  --background: #f7f9fc;
-  --foreground: #101d35;
+  --background: #f6f8fc;
+  --foreground: #0f1b33;
   --surface: #ffffff;
   --muted: #5b6478;
   --border: #e3e8f1;
@@ -41,3 +41,7 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
 }
+
+/* لمسات عامة: عناصر أنعم وأخف */
+input, select, textarea { font: inherit; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }

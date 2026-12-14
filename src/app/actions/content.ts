@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireRole, type SessionProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -182,7 +183,7 @@ export async function enrollFree(_: FormState, fd: FormData): Promise<FormState>
   if (!id.success) return { error: "طلب غير صحيح" };
   const db = await createClient();
   const { error } = await db.from("enrollments").insert({ student_id: me.id, course_id: id.data, source: "free" });
-  if (error) return { error: error.code === "23505" ? "أنت مسجل بالفعل" : "هذا الكورس غير مجاني. تواصل مع الإدارة لتفعيله." };
+  if (error && error.code !== "23505") return { error: "هذا الكورس غير مجاني. تواصل مع الإدارة لتفعيله." };
   revalidatePath("/student/courses");
-  return { ok: "تم التسجيل في الكورس" };
+  redirect(`/student/courses/${id.data}`); // يدخل الطالب الكورس مباشرة بعد التسجيل (أو إن كان مسجلًا من قبل)
 }

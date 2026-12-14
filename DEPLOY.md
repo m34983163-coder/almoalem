@@ -22,6 +22,7 @@
 5. `0005_question_bank.sql`
 6. `0006_admin_ops.sql`
 7. `0007_notifications_support_reports.sql`
+8. `0008_course_covers.sql` (مخزن صور أغلفة الكورسات)
 
 ثم اختياريًا للتجربة فقط: `supabase/seed.sql` (بيانات تجريبية معلّمة `is_demo`، ويمكن حذفها لاحقًا بـ `select purge_demo_data();`). لا تشغّله على نسخة الإنتاج الحقيقية إن لم ترد بيانات تجريبية.
 

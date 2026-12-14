@@ -10,7 +10,7 @@ export default async function MyCourses() {
   const me = await requireRole(["student"]);
   const db = await createClient();
   const now = new Date().toISOString();
-  const { data: enr } = await db.from("enrollments").select("course_id,expires_at,courses(id,title,deleted_at)").eq("student_id", me.id).eq("is_active", true).or(`expires_at.is.null,expires_at.gt.${now}`);
+  const { data: enr } = await db.from("enrollments").select("course_id,expires_at,courses(id,title,cover_url,deleted_at)").eq("student_id", me.id).eq("is_active", true).or(`expires_at.is.null,expires_at.gt.${now}`);
   const courses = (enr ?? []).map((e: any) => ({ ...e.courses, expires_at: e.expires_at })).filter((c: any) => c && !c.deleted_at);
 
   const ids = courses.map((c: any) => c.id);
@@ -33,11 +33,14 @@ export default async function MyCourses() {
             const done = all.filter((l: any) => doneSet.has(l.id)).length;
             const pct = all.length ? Math.round((done / all.length) * 100) : 0;
             return (
-              <Link key={c.id} href={`/student/courses/${c.id}`} className="rounded-2xl border border-border bg-surface p-5 transition hover:-translate-y-1 hover:shadow-lg">
+              <Link key={c.id} href={`/student/courses/${c.id}`} className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                <div className="aspect-video bg-gradient-to-br from-brand/20 to-brand/5">{c.cover_url /* eslint-disable-next-line @next/next/no-img-element */ ? <img src={c.cover_url} alt={c.title} loading="lazy" className="h-full w-full object-cover" /> : null}</div>
+                <div className="p-4">
                 <h2 className="font-extrabold">{c.title}</h2>
                 <div className="mt-3 h-2 overflow-hidden rounded-full bg-border"><div className="h-full bg-brand" style={{ width: `${pct}%` }} /></div>
                 <p className="mt-2 text-sm text-muted">{done} من {all.length} دروس · {pct}%</p>
                 {c.expires_at && <p className="text-xs text-muted">ينتهي الاشتراك: {new Date(c.expires_at).toLocaleDateString("ar-EG")}</p>}
+                </div>
               </Link>
             );
           })}

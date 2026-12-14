@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { courseSchema, nameSchema } from "../src/lib/validations/course";
 
 const u = "6f1c1d2e-9b7a-4a52-8a2a-3f1b7d6a9c10";
+test("المادة اختيارية والمدرس اختياري", () => assert.ok(courseSchema.safeParse({ title: "جبر", gradeId: u, isFree: "on" }).success));
 const base = { title: "جبر", gradeId: u, subjectId: u };
 
 test("كورس مجاني صحيح", () => {
