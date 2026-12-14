@@ -25,14 +25,24 @@ export async function signUpAction(input: unknown): Promise<ActionResult> {
   const { data: existing } = await admin.from("profiles").select("id").eq("phone", d.phone).maybeSingle();
   if (existing) return { error: "رقم الهاتف مسجّل من قبل" };
 
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({
-    email: d.email ?? `${d.phone}@${PHONE_DOMAIN}`,
+  // الإنشاء من الخادم بصلاحية الإدارة مع تأكيد جاهز: الدخول بالهاتف يعتمد على بريد اصطناعي لا يستقبل رسائل،
+  // وSupabase يرفض الدومينات التي بلا خادم بريد في التسجيل العام. الدور يفرضه المشغّل handle_new_user (student دائمًا).
+  const email = d.email ?? `${d.phone}@${PHONE_DOMAIN}`;
+  const { error } = await admin.auth.admin.createUser({
+    email,
     password: d.password,
-    options: { data: { full_name: d.fullName, phone: d.phone, grade_id: d.gradeId, governorate: d.governorate } },
+    email_confirm: true,
+    user_metadata: { full_name: d.fullName, phone: d.phone, grade_id: d.gradeId, governorate: d.governorate },
   });
-  if (error) return { error: error.message.includes("registered") ? "البريد الإلكتروني مسجّل من قبل" : "تعذّر إنشاء الحساب، حاول مرة أخرى" };
-  if (!data.session) return { error: "تم إنشاء الحساب لكن تأكيد البريد مفعّل في Supabase. عطّل Confirm email من إعدادات Authentication." };
+  if (error) {
+    const m = error.message.toLowerCase();
+    if (m.includes("registered") || m.includes("already")) return { error: "رقم الهاتف أو البريد مسجّل من قبل" };
+    if (m.includes("password")) return { error: "كلمة المرور ضعيفة، استخدم 8 أحرف على الأقل" };
+    return { error: "تعذّر إنشاء الحساب، حاول مرة أخرى" };
+  }
+  const supabase = await createClient();
+  const { error: signInError } = await supabase.auth.signInWithPassword({ email, password: d.password });
+  if (signInError) redirect("/login");
   redirect("/student");
 }
 
