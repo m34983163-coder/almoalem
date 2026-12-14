@@ -1,0 +1,34 @@
+name: Unzip project
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "almoalem.zip"
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check zip exists
+        id: check
+        run: |
+          if [ -f almoalem.zip ]; then echo "found=true" >> "$GITHUB_OUTPUT"; else echo "found=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Extract and commit
+        if: steps.check.outputs.found == 'true'
+        run: |
+          mkdir /tmp/x
+          unzip -q almoalem.zip -d /tmp/x
+          cp -a /tmp/x/almoalem/. .
+          rm almoalem.zip
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract project from zip"
+          git push
